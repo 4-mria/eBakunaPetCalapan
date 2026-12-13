@@ -1,0 +1,28 @@
+@model eBakunaPetCalapan.ViewModels.AppointmentFormViewModel
+@{ ViewData["Title"] = "Book Queue Slot"; }
+
+<div class="neo-card col-md-6 mx-auto">
+    <h3 class="page-title mb-3">Book Free Vaccination Slot</h3>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <form asp-action="Create" method="post">
+        <div class="mb-3">
+            <label asp-for="PetId" class="form-label"></label>
+            <select asp-for="PetId" asp-items="ViewBag.PetList" class="form-select"></select>
+        </div>
+        <div class="mb-3">
+            <label asp-for="AppointmentDate" class="form-label"></label>
+            <input asp-for="AppointmentDate" type="date" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="TimeSlot" class="form-label"></label>
+            <select asp-for="TimeSlot" class="form-select">
+                <option value="08:00 AM - 10:00 AM">08:00 AM - 10:00 AM</option>
+                <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
+                <option value="01:00 PM - 03:00 PM">01:00 PM - 03:00 PM</option>
+                <option value="03:00 PM - 05:00 PM">03:00 PM - 05:00 PM</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-burgundy">Confirm Queue Slot</button>
+        <a asp-action="Index" class="btn btn-soft">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - e-BakunaPet Calapan</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom no-print">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Pets" asp-action="Index">🐾 e-BakunaPet Calapan</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav ms-auto align-items-center">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("CityAdmin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold" asp-controller="Dashboard" asp-action="Index">Admin Dashboard</a>
+                        </li>
+                    }
+                    <li class="nav-item"><a class="nav-link" asp-controller="Pets" asp-action="Index">Pet Registry</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Appointments" asp-action="Index">Queue Scheduler</a></li>
+                    @if (User.IsInRole("CityAdmin"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Users" asp-action="Index">Accounts</a></li>
+                    }
+                    <li class="nav-item ms-2">
+                        <span class="badge bg-light text-dark">
+                            @User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)
+                        </span>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Log In</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Register</a></li>
+                }
+            </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show no-print">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

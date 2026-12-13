@@ -1,0 +1,189 @@
+@model eBakunaPetCalapan.ViewModels.AdminDashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "CityAdmin Overview Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">CityAdmin Overview — Barangay Coverage & Inventory</h2>
+        <p class="page-subtitle">City Government of Calapan • Municipal Veterinary Immunization Analytics (RA 9482).</p>
+    </div>
+    <a asp-controller="Users" asp-action="Create" class="btn btn-burgundy">+ Add Staff / Admin Account</a>
+</div>
+
+<!-- 4 High-Level Admin KPI Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Registered Pets</div>
+            <div class="stat-number">@Model.TotalPets</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Vaccinations</div>
+            <div class="stat-number">@Model.TotalVaccinations</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Today's Queue</div>
+            <div class="stat-number">@Model.TodayQueueCount / 50</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Active System Accounts</div>
+            <div class="stat-number">@Model.ActiveUsersCount</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Bar Chart + Low-Stock Vaccine Alerts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="neo-card h-100">
+            <h5 class="page-title mb-3">Vaccinated Pets per Calapan City Barangay</h5>
+            @if (Model.BarangayLabels.Any())
+            {
+                <canvas id="barangayChart" height="140"></canvas>
+            }
+            else
+            {
+                <p class="text-muted py-5 text-center">No vaccination records recorded yet to display barangay analytics.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="neo-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="page-title mb-0">Vaccine Stock & Low-Stock Alerts</h5>
+                @if (Model.LowStockVaccines.Any())
+                {
+                    <span class="badge bg-danger">@Model.LowStockVaccines.Count Low Stock</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Stock Healthy</span>
+                }
+            </div>
+
+            @if (Model.LowStockVaccines.Any())
+            {
+                <div class="alert alert-danger py-2">
+                    <strong>Restock Needed:</strong> @string.Join(", ", Model.LowStockVaccines.Select(v => v.VaccineName)) below 50 doses!
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Vaccine</th>
+                            <th>Species</th>
+                            <th>Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.AllVaccines)
+                        {
+                            <tr>
+                                <td class="fw-bold">@v.VaccineName</td>
+                                <td>@v.TargetSpecies</td>
+                                <td>
+                                    <span class="badge @(v.StockQuantity < 50 ? "bg-danger" : "badge-burgundy")">
+                                        @v.StockQuantity doses
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Account Management Directory Table -->
+<div class="neo-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="page-title mb-0">Account Management Directory</h5>
+        <a asp-controller="Users" asp-action="Index" class="btn btn-sm btn-soft">Open Full User Directory →</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Barangay</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    <tr>
+                        <td class="fw-bold">@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td><span class="badge-burgundy">@u.Role</span></td>
+                        <td>@u.Barangay</td>
+                        <td>
+                            <span class="badge @(u.IsActive ? "bg-success" : "bg-secondary")">
+                                @(u.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            <form asp-controller="Users" asp-action="ToggleStatus" asp-route-id="@u.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-soft")">
+                                    @(u.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = @Html.Raw(JsonSerializer.Serialize(Model.BarangayLabels));
+        const counts = @Html.Raw(JsonSerializer.Serialize(Model.BarangayVaccinationCounts));
+
+        if (labels.length > 0) {
+            const ctx = document.getElementById('barangayChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Administered Doses',
+                        data: counts,
+                        backgroundColor: '#800020',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}   

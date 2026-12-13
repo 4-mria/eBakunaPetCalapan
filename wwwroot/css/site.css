@@ -1,0 +1,106 @@
+:root {
+    --primary: #800020;
+    --primary-dark: #4a0012;
+    --primary-light: #fce7ec;
+    --background: #f8f5f6;
+    --surface: #ffffff;
+    --text: #2b1d20;
+    --muted: #7a6b6e;
+    --shadow-light: #ffffff;
+    --shadow-dark: #e4d7da;
+    --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+    min-height: 100vh;
+}
+
+.navbar-custom {
+    background: linear-gradient(120deg, #4a0012, #800020, #a81c3e);
+    padding: 16px 0;
+    box-shadow: 0 5px 20px rgba(128, 0, 32, 0.15);
+}
+
+.navbar-custom .navbar-brand,
+.navbar-custom .nav-link {
+    color: white !important;
+}
+
+.navbar-custom .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.main-content {
+    padding-top: 35px;
+    padding-bottom: 50px;
+}
+
+.neo-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: 8px 8px 18px var(--shadow-dark), -8px -8px 18px var(--shadow-light);
+    border: 1px solid rgba(255,255,255,0.8);
+    padding: 25px;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #ffffff, #fdf2f4);
+    border-radius: var(--radius);
+    box-shadow: 7px 7px 16px var(--shadow-dark), -7px -7px 16px var(--shadow-light);
+    padding: 25px;
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover { transform: translateY(-4px); }
+.stat-number { font-size: 32px; font-weight: 700; color: var(--primary-dark); }
+.stat-label { color: var(--muted); font-size: 14px; }
+
+.btn-burgundy {
+    background: linear-gradient(120deg, #600018, #990026);
+    border: none;
+    color: white;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-weight: 600;
+    box-shadow: 0 5px 12px rgba(128, 0, 32, 0.22);
+    transition: 0.2s ease;
+}
+
+.btn-burgundy:hover {
+    background: linear-gradient(120deg, #4a0012, #800020);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-soft {
+    background: #fce7ec;
+    color: var(--primary-dark);
+    border: none;
+    border-radius: 10px;
+}
+
+.form-control, .form-select {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: #f8f1f3;
+    color: var(--text);
+    box-shadow: inset 3px 3px 7px #e8dce0, inset -3px -3px 7px #ffffff;
+}
+
+.form-label { font-weight: 600; color: var(--primary-dark); }
+.table thead th { background: #fce7ec; color: var(--primary-dark); border: none; padding: 15px; }
+.badge-burgundy { background: #fce7ec; color: #800020; padding: 7px 12px; border-radius: 20px; font-weight: 600; }
+.page-title { font-weight: 700; color: var(--primary-dark); }
+.page-subtitle { color: var(--muted); }
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+}

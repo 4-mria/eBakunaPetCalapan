@@ -1,0 +1,11 @@
+@model eBakunaPetCalapan.Models.Pet
+@{ ViewData["Title"] = "Delete Pet Record"; }
+
+<div class="neo-card">
+    <h3 class="page-title mb-3">Delete Pet Record</h3>
+    <div class="alert alert-warning">Are you sure you want to permanently remove <strong>@Model.PetName (@Model.PetCode)</strong>?</div>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-action="Index" class="btn btn-soft">Cancel</a>
+    </form>
+</div>

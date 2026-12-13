@@ -1,0 +1,195 @@
+@model eBakunaPetCalapan.ViewModels.PetListViewModel
+@{
+    ViewData["Title"] = "e-BakunaPet Calapan Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">
+            @(User.IsInRole("CalapanPetOwner") ? "My Registered Pets & Health Cards" : "City Veterinary Office — Pet Registry & Dashboard")
+        </h2>
+        <p class="page-subtitle">
+            @(User.IsInRole("CalapanPetOwner")
+                ? "Manage your enrolled cats and dogs, schedule vaccination slots, and print digital immunization cards."
+                : "Manage registered cats and dogs, daily queue capacity, and government vaccine supplies in Calapan City.")
+        </p>
+    </div>
+    <div>
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-soft me-2">📅 Book Queue Slot</a>
+        <a asp-action="Create" class="btn btn-burgundy">+ Register Pet</a>
+    </div>
+</div>
+
+<!-- Role-Specific Dashboard Statistics -->
+<div class="row g-4 mb-4">
+    @if (User.IsInRole("CalapanPetOwner"))
+    {
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">My Registered Pets</div>
+                <div class="stat-number">@Model.TotalPets</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">My Upcoming Appointments</div>
+                <div class="stat-number">@Model.MyUpcomingAppointmentsCount</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">My Completed Vaccinations</div>
+                <div class="stat-number">@Model.MyCompletedVaccinationsCount</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Total Registered Pets</div>
+                <div class="stat-number">@Model.TotalPets</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Today's Queue Capacity</div>
+                <div class="stat-number">@Model.TodayQueueCount / 50</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Total Vaccinations Administered</div>
+                <div class="stat-number">@Model.TotalVaccinationsCount</div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Search Form (Visible to CityAdmin and CityVetStaff) -->
+@if (User.IsInRole("CityAdmin") || User.IsInRole("CityVetStaff"))
+{
+    <div class="neo-card mb-4">
+        <form asp-action="Index" method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                       placeholder="Search pet registry code, pet name, owner name, or Calapan barangay..." />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-burgundy">Search</button>
+            </div>
+        </form>
+    </div>
+}
+
+<!-- Registered Pets Table -->
+<div class="neo-card mb-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h5 class="page-title">@(User.IsInRole("CalapanPetOwner") ? "My Cats & Dogs" : "Registered Cats & Dogs")</h5>
+        <span class="badge-burgundy">@Model.TotalPets Records</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Registry Code</th>
+                    <th>Pet Name & Species</th>
+                    <th>Owner Name</th>
+                    <th>Barangay</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Pets.Any())
+                {
+                    @foreach (var pet in Model.Pets)
+                    {
+                        <tr>
+                            <td class="fw-bold">@pet.PetCode</td>
+                            <td>
+                                <strong>@pet.PetName</strong>
+                                <span class="badge-burgundy">@pet.Species @(string.IsNullOrWhiteSpace(pet.Breed) ? "" : $"({pet.Breed})")</span>
+                            </td>
+                            <td>@pet.OwnerName</td>
+                            <td>@pet.Barangay</td>
+                            <td>
+                                <!-- Only CityAdmin and CityVetStaff can administer vaccines -->
+                                @if (User.IsInRole("CityAdmin") || User.IsInRole("CityVetStaff"))
+                                {
+                                    <a asp-controller="Vaccinations" asp-action="Administer" asp-route-petId="@pet.Id" class="btn btn-sm btn-burgundy">💉 Vaccinate</a>
+                                }
+
+                                <!-- All 3 roles can view/print Digital Vaccination Card and Edit -->
+                                <a asp-action="DigitalCard" asp-route-id="@pet.Id" class="btn btn-sm btn-soft">🪪 Digital Card</a>
+                                <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-soft">Edit</a>
+
+                                <!-- Only CityAdmin can permanently delete pet records -->
+                                @if (User.IsInRole("CityAdmin"))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@pet.Id" class="btn btn-sm btn-danger">Delete</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4">No pet records found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination (Visible when multiple pages exist for CityAdmin / CityVetStaff) -->
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-searchTerm="@Model.SearchTerm">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+<!-- Remaining Government Vaccine Supplies (Visible to CityAdmin and CityVetStaff) -->
+@if (User.IsInRole("CityAdmin") || User.IsInRole("CityVetStaff"))
+{
+    <div class="neo-card">
+        <h5 class="page-title mb-3">Remaining Government Vaccine & Deworming Supplies</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Vaccine / Treatment</th>
+                        <th>Target Species</th>
+                        <th>Booster Interval</th>
+                        <th>Remaining Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Vaccines)
+                    {
+                        <tr>
+                            <td class="fw-bold">@v.VaccineName</td>
+                            <td>@v.TargetSpecies</td>
+                            <td>@v.BoosterIntervalDays days</td>
+                            <td>
+                                <span class="badge @(v.StockQuantity < 50 ? "bg-danger" : "badge-burgundy")">
+                                    @v.StockQuantity doses
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

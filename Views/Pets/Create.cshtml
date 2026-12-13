@@ -1,0 +1,87 @@
+@model eBakunaPetCalapan.ViewModels.PetFormViewModel
+@{
+    ViewData["Title"] = "Register Pet";
+}
+
+<div class="mb-4">
+    <h2 class="page-title">Register New Pet</h2>
+    <p class="page-subtitle">Register a cat or dog for the City Government of Calapan free vaccination program.</p>
+</div>
+
+<div class="neo-card">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="PetCode" class="form-label"></label>
+                <input asp-for="PetCode" class="form-control" placeholder="CAL-2026-001" />
+                <span asp-validation-for="PetCode" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="PetName" class="form-label"></label>
+                <input asp-for="PetName" class="form-control" placeholder="Enter pet name" />
+                <span asp-validation-for="PetName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Species" class="form-label"></label>
+                <select asp-for="Species" class="form-select">
+                    <option value="">Select Species</option>
+                    <option value="Dog">Dog</option>
+                    <option value="Cat">Cat</option>
+                </select>
+                <span asp-validation-for="Species" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Breed" class="form-label"></label>
+                <input asp-for="Breed" class="form-control" placeholder="e.g., Aspin, Puspin, Shih Tzu" />
+                <span asp-validation-for="Breed" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="OwnerName" class="form-label"></label>
+                <input asp-for="OwnerName" class="form-control" placeholder="Enter owner full name" />
+                <span asp-validation-for="OwnerName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Barangay" class="form-label"></label>
+                <select asp-for="Barangay" class="form-select">
+                    <option value="">Select Barangay</option>
+                    <option value="Camilmil">Camilmil</option>
+                    <option value="Ibaba East">Ibaba East</option>
+                    <option value="Ibaba West">Ibaba West</option>
+                    <option value="Ilaya">Ilaya</option>
+                    <option value="Lalud">Lalud</option>
+                    <option value="Lumangbayan">Lumangbayan</option>
+                    <option value="Masipit">Masipit</option>
+                    <option value="Pachoca">Pachoca</option>
+                    <option value="San Vicente Central">San Vicente Central</option>
+                    <option value="Santa Isabel">Santa Isabel</option>
+                    <option value="Suqui">Suqui</option>
+                    <option value="Tawiran">Tawiran</option>
+                    <option value="Tibag">Tibag</option>
+                </select>
+                <span asp-validation-for="Barangay" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-12">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" placeholder="Street / Sitio, Calapan City" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <button type="submit" class="btn btn-burgundy">Save Pet</button>
+        <a asp-action="Index" class="btn btn-soft">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

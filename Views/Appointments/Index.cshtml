@@ -1,0 +1,78 @@
+@model IEnumerable<eBakunaPetCalapan.Models.Appointment>
+@{
+    ViewData["Title"] = "Appointment & Queue Slot Scheduler";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">Appointment & Queue Slot Scheduler</h2>
+        <p class="page-subtitle">
+            @(User.IsInRole("CalapanPetOwner")
+                ? "View your scheduled vaccination time slots and appointment status."
+                : "Scheduled vaccination queue slots replacing physical walk-in logsheets.")
+        </p>
+    </div>
+    <a asp-action="Create" class="btn btn-burgundy">+ Book Queue Slot</a>
+</div>
+
+<div class="neo-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time Slot</th>
+                    <th>Pet Name & Species</th>
+                    <th>Owner (Barangay)</th>
+                    <th>Status</th>
+                    @if (User.IsInRole("CityAdmin") || User.IsInRole("CityVetStaff"))
+                    {
+                        <th>Staff Action</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToString("MMM dd, yyyy")</td>
+                            <td>@a.TimeSlot</td>
+                            <td class="fw-bold">@a.Pet?.PetName (@a.Pet?.Species)</td>
+                            <td>@a.Pet?.OwnerName (@a.Pet?.Barangay)</td>
+                            <td>
+                                <span class="badge @(a.Status == "Completed" ? "bg-success" : "badge-burgundy")">
+                                    @a.Status
+                                </span>
+                            </td>
+                            @if (User.IsInRole("CityAdmin") || User.IsInRole("CityVetStaff"))
+                            {
+                                <td>
+                                    @if (a.Status == "Pending")
+                                    {
+                                        <a asp-controller="Vaccinations" asp-action="Administer"
+                                           asp-route-petId="@a.PetId" asp-route-appointmentId="@a.Id"
+                                           class="btn btn-sm btn-burgundy">💉 Administer Vaccine</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Completed</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@(User.IsInRole("CityAdmin") || User.IsInRole("CityVetStaff") ? 6 : 5)" class="text-center py-4">
+                            No scheduled appointments found.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>  

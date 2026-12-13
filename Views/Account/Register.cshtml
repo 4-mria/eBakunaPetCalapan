@@ -1,0 +1,67 @@
+@model eBakunaPetCalapan.ViewModels.RegisterViewModel
+@{ ViewData["Title"] = "Calapan Pet Owner Registration"; }
+
+<div class="neo-card col-md-6 mx-auto mt-3">
+    <h3 class="page-title mb-1">Calapan Pet Owner Registration</h3>
+    <p class="page-subtitle mb-3">Create an account to enroll your pets and book free vaccination queue slots.</p>
+
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" placeholder="Juan Dela Cruz" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" placeholder="owner@gmail.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Barangay" class="form-label"></label>
+                <select asp-for="Barangay" class="form-select">
+                    <option value="">Select Barangay</option>
+                    <option value="Camilmil">Camilmil</option>
+                    <option value="Ibaba East">Ibaba East</option>
+                    <option value="Ibaba West">Ibaba West</option>
+                    <option value="Ilaya">Ilaya</option>
+                    <option value="Lalud">Lalud</option>
+                    <option value="Lumangbayan">Lumangbayan</option>
+                    <option value="Masipit">Masipit</option>
+                    <option value="Pachoca">Pachoca</option>
+                    <option value="San Vicente Central">San Vicente Central</option>
+                    <option value="Santa Isabel">Santa Isabel</option>
+                    <option value="Suqui">Suqui</option>
+                    <option value="Tawiran">Tawiran</option>
+                    <option value="Tibag">Tibag</option>
+                </select>
+                <span asp-validation-for="Barangay" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" placeholder="Street / Sitio" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <button type="submit" class="btn btn-burgundy w-100">Register Account</button>
+    </form>
+</div>

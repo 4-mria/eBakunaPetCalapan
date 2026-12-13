@@ -1,0 +1,72 @@
+@model IEnumerable<eBakunaPetCalapan.Models.User>
+@{
+    ViewData["Title"] = "Account Management";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">Staff & User Account Management</h2>
+        <p class="page-subtitle">Manage CityAdmin, CityVetStaff, and CalapanPetOwner accounts across Calapan City.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-burgundy">+ Add Staff / Admin Account</a>
+</div>
+
+<div class="neo-card mb-4">
+    <form asp-action="Index" method="get" class="row g-3">
+        <div class="col-md-6">
+            <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control"
+                   placeholder="Search full name, email, or barangay..." />
+        </div>
+        <div class="col-md-4">
+            <select name="roleFilter" class="form-select">
+                <option value="">All Roles</option>
+                <option value="CityAdmin" selected="@(ViewBag.RoleFilter == "CityAdmin")">CityAdmin</option>
+                <option value="CityVetStaff" selected="@(ViewBag.RoleFilter == "CityVetStaff")">CityVetStaff</option>
+                <option value="CalapanPetOwner" selected="@(ViewBag.RoleFilter == "CalapanPetOwner")">CalapanPetOwner</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-burgundy">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="neo-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Barangay</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td><span class="badge-burgundy">@u.Role</span></td>
+                        <td>@u.Barangay</td>
+                        <td>
+                            <span class="badge @(u.IsActive ? "bg-success" : "bg-secondary")">
+                                @(u.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleStatus" asp-route-id="@u.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-soft")">
+                                    @(u.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

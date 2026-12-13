@@ -1,0 +1,49 @@
+@model eBakunaPetCalapan.Models.Pet
+@{ ViewData["Title"] = "Digital Vaccination Card"; }
+
+<div class="d-flex justify-content-between mb-3 no-print">
+    <a asp-action="Index" class="btn btn-soft">← Back to Registry</a>
+    <button onclick="window.print()" class="btn btn-burgundy">Print / Save Digital Card (PDF)</button>
+</div>
+
+<div class="neo-card" style="border: 2px solid #D96B27;">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <small class="text-uppercase text-muted">City Government of Calapan • City Veterinary Office</small>
+        <h3 class="page-title">OFFICIAL DIGITAL VACCINATION CARD</h3>
+        <span class="badge-burgundy">Registry Code: @Model.PetCode</span>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <p class="mb-1"><strong>Pet Name:</strong> @Model.PetName</p>
+            <p class="mb-1"><strong>Species / Breed:</strong> @Model.Species (@Model.Breed)</p>
+        </div>
+        <div class="col-md-6">
+            <p class="mb-1"><strong>Owner Name:</strong> @Model.OwnerName</p>
+            <p class="mb-1"><strong>Barangay / Address:</strong> @Model.Barangay — @Model.Address</p>
+        </div>
+    </div>
+    <h5 class="page-title mb-2">Immunization & Booster Schedule</h5>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Date Given</th>
+                <th>Vaccine / Treatment</th>
+                <th>Batch No.</th>
+                <th>Next Booster Due</th>
+                <th>Vaccinator</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.VaccinationRecords.OrderByDescending(x => x.DateAdministered))
+            {
+                <tr>
+                    <td>@r.DateAdministered.ToString("MMM dd, yyyy")</td>
+                    <td class="fw-bold">@r.VaccineCatalog?.VaccineName</td>
+                    <td>@r.BatchNumber</td>
+                    <td class="text-danger fw-bold">@r.NextBoosterDate.ToString("MMM dd, yyyy")</td>
+                    <td>@r.VaccinatorName</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
