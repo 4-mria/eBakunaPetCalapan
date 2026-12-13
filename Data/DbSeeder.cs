@@ -23,7 +23,6 @@ namespace eBakunaPetCalapan.Data
                 context.Users.Add(admin);
             }
 
-            // 2. Seed CityVetStaff account if not present
             if (!context.Users.Any(u => u.Email == "staff@calapan.gov.ph"))
             {
                 var staff = new User

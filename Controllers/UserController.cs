@@ -18,7 +18,6 @@ namespace eBakunaPetCalapan.Controllers
             _context = context;
         }
 
-        // GET: /Users or /Users/Index
         public async Task<IActionResult> Index(string searchTerm, string roleFilter)
         {
             var query = _context.Users.AsNoTracking();
@@ -43,11 +42,9 @@ namespace eBakunaPetCalapan.Controllers
             return View(users);
         }
 
-        // GET: /Users/Create
         [HttpGet]
         public IActionResult Create() => View(new User());
 
-        // POST: /Users/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(User model, string plainPassword)
@@ -77,7 +74,6 @@ namespace eBakunaPetCalapan.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: /Users/ToggleStatus/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(int id)

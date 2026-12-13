@@ -7,7 +7,6 @@ using eBakunaPetCalapan.ViewModels;
 
 namespace eBakunaPetCalapan.Controllers
 {
-    // Restricted exclusively to CityAdmin and CityVetStaff
     [Authorize(Roles = "CityAdmin,CityVetStaff")]
     public class VaccinationsController : Controller
     {
@@ -34,7 +33,6 @@ namespace eBakunaPetCalapan.Controllers
                 PetName = pet.PetName,
                 Species = pet.Species,
                 OwnerName = pet.OwnerName,
-                // Automatically pre-fill VaccinatorName with the logged-in CityVetStaff's FullName
                 VaccinatorName = User.Identity?.Name ?? string.Empty
             };
             return View(model);

@@ -20,18 +20,15 @@ namespace eBakunaPetCalapan.Controllers
             _context = context;
         }
 
-        // GET: /Account/Login
         [HttpGet]
         public IActionResult Login() => View(new LoginViewModel());
 
-        // POST: /Account/Login -> Verifies email/password and creates role-based login cookie
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
 
-            // Look up active user by email in MySQL
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == model.Email && u.IsActive);
             if (user == null)
             {
@@ -39,7 +36,6 @@ namespace eBakunaPetCalapan.Controllers
                 return View(model);
             }
 
-            // Verify entered password against stored hash
             var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
             if (result == PasswordVerificationResult.Failed)
             {
@@ -47,7 +43,7 @@ namespace eBakunaPetCalapan.Controllers
                 return View(model);
             }
 
-            // Store User ID, FullName, Email, and Role inside the authentication cookie
+           
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -59,7 +55,7 @@ namespace eBakunaPetCalapan.Controllers
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
-            // Redirect based on role
+        
             if (user.Role == "City Vet Staff")
                 return RedirectToAction("Index", "Appointments");
 
@@ -69,7 +65,7 @@ namespace eBakunaPetCalapan.Controllers
         [HttpGet]
         public IActionResult Register() => View(new RegisterViewModel());
 
-        // POST: /Account/Register
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
@@ -88,7 +84,7 @@ namespace eBakunaPetCalapan.Controllers
                 Email = model.Email,
                 Barangay = model.Barangay,
                 Address = model.Address,
-                Role = "CalapanPetOwner", // Public registrations always default to CalapanPetOwner
+                Role = "CalapanPetOwner", 
                 IsActive = true
             };
             user.PasswordHash = _hasher.HashPassword(user, model.Password);
@@ -100,7 +96,6 @@ namespace eBakunaPetCalapan.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // POST: /Account/Logout
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()

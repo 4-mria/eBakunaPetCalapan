@@ -4,7 +4,6 @@ namespace eBakunaPetCalapan.Services
 {
     public interface IPetVaccinationService
     {
-        // Pet CRUD & Search/Pagination
         Task<List<Pet>> GetPetsAsync(string searchTerm, int page, int pageSize);
         Task<int> GetTotalPetsAsync(string searchTerm);
         Task<Pet?> GetPetByIdAsync(int id);
@@ -19,7 +18,7 @@ namespace eBakunaPetCalapan.Services
         Task<int> GetAppointmentCountByDateAsync(DateTime date);
         Task CreateAppointmentAsync(Appointment appointment);
 
-        // Vaccination Administration & Dynamic Booster Logic
+        // Vaccination Administration & Dynamic Booster 
         Task<List<VaccineCatalog>> GetVaccinesForSpeciesAsync(string species);
         Task<List<VaccineCatalog>> GetAllVaccinesAsync();
         Task<bool> AdministerVaccineAsync(VaccinationRecord record, int? appointmentId);
